@@ -1,13 +1,25 @@
-const fs=require('fs'),assert=require('assert/strict')
+const fs=require('fs'),assert=require('node:assert/strict')
+const nodes={},document={querySelector:k=>nodes[k]??={value:k==='#to'?'2027-03-31':'2026-04-01'}},localStorage={getItem:()=>null}
 const code=fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]
-const nodes={},document={querySelector:s=>nodes[s]??={}},localStorage={getItem:()=>null}
 eval(code+`
-assert.equal(total(d.plans[0]),31500)
-assert.equal(total(d.plans[0],false),26500)
-assert.equal(balance(d.people[0]),19500)
-for(let p of d.plans)for(let f of [true,false])assert.equal(sum(instalments(p,f)),total(p,f))
-for(page=0;page<6;page++)render()
-assert(line().includes('Monthly'))
-page=0;changeYear('2027');assert.equal(d.plans.length,0)
+assert.equal(a.students.length,375)
+assert.equal(a.classes.length,15)
+for(let p of names){page=p;render()}
+id=1;page='Card';render()
+for(let s of a.students)assert.equal(total(a,s),category(a,s,'fees')+category(a,s,'Fine')+category(a,s,'Concession')-paid(a,s))
+let s=a.students.at(-1),before=total(a,s)
+assert.equal(s.roll,0)
+let t=post(a,s,'Payment',-100,'',today(),{mode:'Cash'})
+assert.equal(s.roll,23)
+assert.equal(total(a,s),before-100)
+post(a,s,'Fine',50,'',today())
+assert.equal(t.snapshot.before,before)
+reverse(a,s,t.no,'test')
+assert.equal(total(a,s),before+50)
+assert.throws(()=>reverse(a,s,t.no,'twice'))
+assert.throws(()=>post(a,s,'Payment',-999999,'',today()))
+let dest=blank(2027);enrol(dest,{...s,roll:0},false,total(a,s))
+assert.equal(total(dest,s),total(a,s)+cls(dest,s.c).fee+cls(dest,s.c).annual)
+assert.equal(new Set(a.events.filter(t=>t.ref).map(t=>t.ref)).size,a.serial)
+console.log('Passed',a.serial,'receipts')
 `)
-
