@@ -1,7 +1,7 @@
 const fs=require('fs'),assert=require('node:assert/strict')
-const nodes={},document={querySelector:k=>nodes[k]??={value:k==='#to'?'2027-03-31':'2026-04-01'}},localStorage={getItem:()=>null}
+const cloud=false,officeHeader=()=>{},nodes={},document={querySelector:k=>nodes[k]??={value:k==='#to'?'2027-03-31':'2026-04-01'}},localStorage={getItem:()=>null}
 const code=fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]
-eval(code+`
+eval(code+fs.readFileSync("import.js","utf8")+`
 assert.equal(a.students.length,375)
 assert.equal(a.classes.length,15)
 for(let p of names){page=p;render()}
@@ -21,5 +21,15 @@ assert.throws(()=>post(a,s,'Payment',-999999,'',today()))
 let dest=blank(2027);enrol(dest,{...s,roll:0},false,total(a,s))
 assert.equal(total(dest,s),total(a,s)+cls(dest,s.c).fee+cls(dest,s.c).annual)
 assert.equal(new Set(a.events.filter(t=>t.ref).map(t=>t.ref)).size,a.serial)
+let rows=[{line:1,cells:headers},{line:2,cells:['Test Demo','Class 5','Returning','','Parent','','0123456789','','500','2000','100','']}]
+let b=blank(2026),d={next:1};insertBatch(b,d,rows)
+let z=b.students[0];assert.equal(z.roll,1);assert.equal(total(b,z),cls(b,z.c).fee+2000-1600);assert.equal(paid(b,z),2000);assert.equal(sum(b.events.map(received)),0)
+assert.throws(()=>insertBatch(b,d,rows))
+assert.throws(()=>insertBatch(b,d,[rows[0],{line:2,cells:['Other','Missing','','','','','','','','','','']}]))
+assert.equal(b.students.length,1)
+process.env.SK_DATA=require('fs').mkdtempSync(require('path').join(require('os').tmpdir(),'sk-test-'))
+let sql=require('./office.cjs'),payload={next:2,years:{2026:b}}
+assert.equal(sql.write(0,payload),1);assert.throws(()=>sql.write(0,payload));assert.deepEqual(sql.read().data,payload)
+let changed=structuredClone(payload);changed.years[2026].events[0].delta=300;assert.throws(()=>sql.write(1,changed));assert.equal(sql.read().revision,1);sql.db.close()
 console.log('Passed',a.serial,'receipts')
 `)
